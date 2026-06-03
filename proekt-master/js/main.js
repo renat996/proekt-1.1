@@ -51,15 +51,12 @@ hideSlide()
 showSlide(index)
 
 
-const autoSlider = (i = 0) => {
+const autoSlider = () => {
     setInterval(() => {
-        i++
-        if (i > slides.length - 1) {
-            i = 0
-        }
+        index = (index + 1) % slides.length
         hideSlide()
-        showSlide(i)
-    }, 10000)
+        showSlide(index)
+    }, 5000)
 }
 
 next.onclick = () => {
@@ -74,4 +71,4 @@ prev.onclick = () => {
     showSlide(index)
 }
 
-autoSlider(index)
+autoSlider()
