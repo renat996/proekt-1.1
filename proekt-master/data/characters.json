@@ -1,17 +1,20 @@
 [
   {
     "name": "Harry Potter",
-    "age": 16,
-    "photo": "https://static.independent.co.uk/2023/04/05/09/newFile-7.jpg"
+    "role": "Молодой волшебник",
+    "description": "Учится в школе магии, защищает друзей и ищет секреты старого замка.",
+    "person_photo": "https://static.independent.co.uk/2023/04/05/09/newFile-7.jpg"
   },
   {
     "name": "Tony Stark",
-    "age": 45,
-    "photo": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQXH-z8rAOaQPunGSruZcl56zs0Y6XZ_Tm12g&s"
+    "role": "Изобретатель",
+    "description": "Гений, миллиардер и супергерой в броне, создаёт технологии будущего.",
+    "person_photo": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQXH-z8rAOaQPunGSruZcl56zs0Y6XZ_Tm12g&s"
   },
   {
     "name": "Walter White",
-    "age": 50,
-    "photo": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQBylqDK3pgrRMnI75TyFJ6yszY_gz3lNIaiQ&s"
+    "role": "Учёный",
+    "description": "Преподаватель химии, который знает, как сделать сложные формулы простыми.",
+    "person_photo": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQBylqDK3pgrRMnI75TyFJ6yszY_gz3lNIaiQ&s"
   }
 ]

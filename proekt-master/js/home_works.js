@@ -103,3 +103,76 @@ resetBtn.addEventListener('click', () => {
     secondsDisplay.textContent = '0';
     isRunning = false;
 });
+
+const charactersContainer = document.querySelector('.characters-list');
+
+function loadCharacters() {
+    const xhr = new XMLHttpRequest();
+    xhr.open('GET', '../data/characters.json');
+    xhr.responseType = 'json';
+    xhr.onload = () => {
+        if (xhr.status >= 200 && xhr.status < 300) {
+            const characters = xhr.response;
+            renderCharacters(characters);
+        } else {
+            console.error('Не удалось загрузить characters.json:', xhr.status, xhr.statusText);
+            charactersContainer.textContent = 'Ошибка загрузки персонажей.';
+        }
+    };
+    xhr.onerror = () => {
+        console.error('Произошла сетевая ошибка при загрузке characters.json');
+        charactersContainer.textContent = 'Ошибка сети при загрузке персонажей.';
+    };
+    xhr.send();
+}
+
+function renderCharacters(characters) {
+    if (!Array.isArray(characters) || characters.length === 0) {
+        charactersContainer.textContent = 'Персонажи не найдены.';
+        return;
+    }
+
+    charactersContainer.innerHTML = '';
+    characters.forEach((character) => {
+        const card = document.createElement('div');
+        card.classList.add('character-card');
+
+        const photoWrapper = document.createElement('div');
+        photoWrapper.classList.add('character-photo');
+        photoWrapper.innerHTML = `
+            <img src="${character.person_photo}" alt="${character.name}" loading="lazy">
+        `;
+
+        const nameElement = document.createElement('h4');
+        nameElement.textContent = character.name;
+
+        const roleElement = document.createElement('p');
+        roleElement.textContent = character.role || '';
+
+        const descriptionElement = document.createElement('p');
+        descriptionElement.textContent = character.description || '';
+
+        card.append(photoWrapper, nameElement, roleElement, descriptionElement);
+        charactersContainer.append(card);
+    });
+}
+
+function loadBio() {
+    const xhr = new XMLHttpRequest();
+    xhr.open('GET', '../data/bio.json');
+    xhr.responseType = 'json';
+    xhr.onload = () => {
+        if (xhr.status >= 200 && xhr.status < 300) {
+            console.log('Данные из bio.json:', xhr.response);
+        } else {
+            console.error('Не удалось загрузить bio.json:', xhr.status, xhr.statusText);
+        }
+    };
+    xhr.onerror = () => {
+        console.error('Произошла сетевая ошибка при загрузке bio.json');
+    };
+    xhr.send();
+}
+
+loadCharacters();
+loadBio();
