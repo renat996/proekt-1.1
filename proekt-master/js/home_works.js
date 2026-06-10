@@ -7,15 +7,15 @@ const child_block = document.querySelector('.child_block');
 const button1 = document.querySelector('#move_button');
 
 button.addEventListener('click', (event) => {
-const email = gmailRgx.value.trim();
-if (emailRgx.test(email)) {
-    result.textContent = 'Email is valid';
-    result.style.color = 'green';
-}else {
-    event.preventDefault();
-    result.textContent = 'Email is invalid';
-    result.style.color = 'red';
-}
+    const email = gmailRgx.value.trim();
+    if (emailRgx.test(email)) {
+        result.textContent = 'Email is valid';
+        result.style.color = 'green';
+    } else {
+        event.preventDefault();
+        result.textContent = 'Email is invalid';
+        result.style.color = 'red';
+    }
 });
 
 let posX = 0;
@@ -34,8 +34,6 @@ function startMoving() {
 function moveBlock() {
     const maxLeft = parent_block.clientWidth - child_block.clientWidth;
     const maxTop = parent_block.clientHeight - child_block.clientHeight;
-    const perimeter = (maxLeft + maxTop) * 2;
-    let totalPos = posY * maxLeft + posX;
     
     if (posY === 0 && posX < maxLeft) {
         posX = Math.min(posX + speed, maxLeft);
@@ -51,8 +49,6 @@ function moveBlock() {
     child_block.style.top = `${posY}px`;
 
     if (posX !== 0 || posY !== 0) {
-        requestAnimationFrame(moveBlock);
-    } else if (isMoving && (posX !== 0 || posY !== 0)) {
         requestAnimationFrame(moveBlock);
     } else {
         isMoving = false;
@@ -70,7 +66,6 @@ let isRunning = false;
 
 startBtn.addEventListener('click', () => {
     if (isRunning) return;
-    
     if (seconds >= 67) return;
     
     isRunning = true;
@@ -104,6 +99,96 @@ resetBtn.addEventListener('click', () => {
     isRunning = false;
 });
 
+let sliderInterval;
+
+function autoPlaySlider() {
+    const slides = document.querySelectorAll('.slide');
+    const activeSlide = document.querySelector('.slide.active');
+    const nextBtn = document.querySelector('#next-btn');
+
+    if (nextBtn) {
+        nextBtn.click();
+    } else if (activeSlide && slides.length > 0) {
+        activeSlide.classList.remove('active');
+        if (activeSlide.nextElementSibling && activeSlide.nextElementSibling.classList.contains('slide')) {
+            activeSlide.nextElementSibling.classList.add('active');
+        } else {
+            slides.classList.add('active');
+        }
+    }
+}
+
+function startSlider() {
+    sliderInterval = setInterval(autoPlaySlider, 5000);
+}
+
+startSlider();
+
+const sliderContainer = document.querySelector('.slider-container');
+if (sliderContainer) {
+    sliderContainer.addEventListener('mouseenter', () => clearInterval(sliderInterval));
+    sliderContainer.addEventListener('mouseleave', startSlider);
+}
+
+const modal = document.querySelector('.modal');
+const closeModalBtn = document.querySelector('.modal_close');
+const nameInput = document.querySelector('input[name="name"]');
+const phoneInput = document.querySelector('input[name="phone"]');
+
+if (nameInput) {
+    nameInput.addEventListener('input', () => {
+        nameInput.value = nameInput.value.replace(/[^a-zA-Zа-яА-ЯёЁ\s]/g, '');
+    });
+}
+
+if (phoneInput) {
+    phoneInput.addEventListener('input', () => {
+        phoneInput.value = phoneInput.value.replace(/\D/g, '');
+    });
+}
+
+function openModal() {
+    if (modal) {
+        modal.style.display = 'block';
+        document.body.style.overflow = 'hidden';
+        window.removeEventListener('scroll', showModalOnScroll);
+    }
+}
+
+function closeModal() {
+    if (modal) {
+        modal.style.display = 'none';
+        document.body.style.overflow = '';
+    }
+}
+
+function showModalOnScroll() {
+    const currentScroll = window.innerHeight + window.scrollY;
+    const totalPageHeight = document.documentElement.scrollHeight;
+
+    if (currentScroll >= totalPageHeight - 2) {
+        openModal();
+    }
+}
+
+window.addEventListener('scroll', showModalOnScroll);
+
+setTimeout(() => {
+    openModal();
+}, 10000);
+
+if (closeModalBtn) {
+    closeModalBtn.addEventListener('click', closeModal);
+}
+
+if (modal) {
+    modal.addEventListener('click', (event) => {
+        if (event.target === modal) {
+            closeModal();
+        }
+    });
+}
+
 const charactersContainer = document.querySelector('.characters-list');
 
 function loadCharacters() {
@@ -116,17 +201,18 @@ function loadCharacters() {
             renderCharacters(characters);
         } else {
             console.error('Не удалось загрузить characters.json:', xhr.status, xhr.statusText);
-            charactersContainer.textContent = 'Ошибка загрузки персонажей.';
+            if (charactersContainer) charactersContainer.textContent = 'Ошибка загрузки персонажей.';
         }
     };
     xhr.onerror = () => {
         console.error('Произошла сетевая ошибка при загрузке characters.json');
-        charactersContainer.textContent = 'Ошибка сети при загрузке персонажей.';
+        if (charactersContainer) charactersContainer.textContent = 'Ошибка сети при загрузке персонажей.';
     };
     xhr.send();
 }
 
 function renderCharacters(characters) {
+    if (!charactersContainer) return;
     if (!Array.isArray(characters) || characters.length === 0) {
         charactersContainer.textContent = 'Персонажи не найдены.';
         return;
@@ -176,3 +262,12 @@ function loadBio() {
 
 loadCharacters();
 loadBio();
+const modalTimerId = setTimeout(openModal, 10000);
+
+function showModalByScroll() {
+    if (window.pageYOffset + document.documentElement.clientHeight >= document.documentElement.scrollHeight - 1) {
+        openModal();
+        window.removeEventListener('scroll', showModalByScroll);
+    }
+}
+window.addEventListener('scroll', showModalByScroll);

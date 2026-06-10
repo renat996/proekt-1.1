@@ -1,45 +1,48 @@
-const modal = document.querySelector('.modal');
+const modal = document.querySelector('.modal'); 
 const modalClose = document.querySelector('.modal_close');
 const modalDialog = document.querySelector('.modal_dialog');
-let scrollModalShown = false;
-let timeoutModalShown = false;
-let scrollListenerActive = true;
+let isModalOpened = false; 
 
-const openModal = (trigger) => {
-    if (!modal || modal.style.display === 'block') return;
+const openModal = () => {
+    if (!modal || isModalOpened) return;
     modal.style.display = 'block';
-    if (trigger === 'scroll') {
-        scrollModalShown = true;
-    } else if (trigger === 'timeout') {
-        timeoutModalShown = true;
-    }
-    if (scrollListenerActive) {
-        window.removeEventListener('scroll', onScroll);
-        scrollListenerActive = false;
-    }
+    document.body.style.overflow = 'hidden';
+    isModalOpened = true;
+    
+    window.removeEventListener('scroll', scrollHandler);
 };
 
 const closeModal = () => {
     if (!modal) return;
     modal.style.display = 'none';
+    document.body.style.overflow = ''; 
 };
 
-const onScroll = () => {
-    if (scrollModalShown) {
-        window.removeEventListener('scroll', onScroll);
-        scrollListenerActive = false;
-        return;
-    }
+const scrollHandler = () => {
+    const scrolledTotal = window.scrollY + window.innerHeight;
+    const documentHeight = document.documentElement.scrollHeight;
 
-    if ((window.innerHeight + window.scrollY) >= (document.documentElement.scrollHeight - 1)) {
-        openModal('scroll');
+    if (scrolledTotal >= documentHeight - 2) {
+        openModal();
     }
 };
 
-window.addEventListener('scroll', onScroll);
+window.addEventListener('scroll', scrollHandler);
+
+setTimeout(() => {
+    openModal();
+}, 10000);
 
 if (modalClose) {
     modalClose.addEventListener('click', closeModal);
+}
+
+if (modal) {
+    modal.addEventListener('click', (event) => {
+        if (event.target === modal) {
+            closeModal();
+        }
+    });
 }
 
 const showPhoneError = (input, message) => {
@@ -103,17 +106,3 @@ modalForms.forEach((form) => {
         }
     });
 });
-
-if (modal) {
-    modal.addEventListener('click', (event) => {
-        if (event.target === modal) {
-            closeModal();
-        }
-    });
-}
-
-setTimeout(() => {
-    if (!timeoutModalShown) {
-        openModal('timeout');
-    }
-}, 10000);
