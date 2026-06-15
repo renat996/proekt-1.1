@@ -72,3 +72,47 @@ prev.onclick = () => {
 }
 
 autoSlider()
+const TOTAL_CARDS = 200
+let currentId = 1
+
+const cardEl = document.querySelector('.card')
+const btnPrev = document.querySelector('#btn-prev')
+const btnNext = document.querySelector('#btn-next')
+
+const renderCard = (user) => {
+    cardEl.innerHTML = `
+        <h4>${user.name}</h4>
+        <p><b>Username:</b> @${user.username}</p>
+        <p><b>Email:</b> ${user.email}</p>
+        <p><b>Phone:</b> ${user.phone}</p>
+        <p><b>Website:</b> ${user.website}</p>
+        <p><b>Company:</b> ${user.company.name}</p>
+        <p><b>City:</b> ${user.address.city}</p>
+    `
+}
+
+const fetchUser = (id) => {
+    fetch(`https://jsonplaceholder.typicode.com/users/${id}`)
+        .then(res => res.json())
+        .then(user => renderCard(user))
+        .catch(err => console.error('Ошибка:', err))
+}
+
+const navigate = (direction) => {
+    if (direction === 'next') {
+        currentId = currentId === TOTAL_CARDS ? 1 : currentId + 1
+    } else {
+        currentId = currentId === 1 ? TOTAL_CARDS : currentId - 1
+    }
+    fetchUser(currentId)
+}
+
+btnNext.onclick = () => navigate('next')
+btnPrev.onclick = () => navigate('prev')
+
+fetchUser(currentId)
+
+fetch('https://jsonplaceholder.typicode.com/posts')
+    .then(res => res.json())
+    .then(posts => console.log('Posts:', posts))
+    .catch(err => console.error('Ошибка загрузки постов:', err))
